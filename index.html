@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Rea-Timer</title>
+<meta name="claude:search" content="Ein Reanimations-Timer für das Handy: Gesamtdauer, 2-Minuten-Zyklus bis zum Rhythmuscheck und Erinnerung, wann Adrenalin und Amiodaron fällig sind. Große Tasten für Schock, Adrenalin, Amiodaron und Rhythmus, mit Ton, Vibration und Zeitprotokoll. Dunkle, kontrastreiche Oberfläche ähnlich einem Defi-Display.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* VOICE: klinisch, ruhig, nur das Nötige; ein Blick muss reichen
+   IDEA: Monitor/Defi-Display: schwarzer Grund, große Ziffern, Farbe nur für Bedeutung
+   PICTURE: die Gesamtzeit riesig oben, darunter der Zyklusbalken
+   COLOUR and TYPE: Schwarz, Weiß; Adrenalin violett (Vasopressor-Etikett), Schock gelb, Amiodaron türkis, Alarm rot
+   LAYOUT: eine Spalte, Daumenzone unten mit den großen Tasten */
+:root{color-scheme:dark;--bg:#0b0d10;--pan:#161a20;--ink:#f3f5f7;--dim:#8a94a3;--red:#ff3b3b;--adr:#b06bff;--shk:#ffd23f;--ami:#2fd3c4;--ok:#39d26b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.hide{display:none!important}
+/* Start */
+#start{justify-content:center;text-align:center;gap:22px}
+#start h1{font-size:34px;line-height:1.05;margin:0}
+#bStart{background:var(--red);color:#fff;font-size:30px;font-weight:800;padding:44px 20px;border-radius:22px;box-shadow:0 8px 0 #8f1717}
+#bStart:active{transform:translateY(4px);box-shadow:0 4px 0 #8f1717}
+.note{color:var(--dim);font-size:13px;line-height:1.45}
+#resume{background:var(--pan);padding:18px;font-size:18px}
+/* Lauf */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#total{font-size:clamp(64px,22vw,112px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.side{text-align:right;color:var(--dim);font-size:13px}
+.side b{display:block;color:var(--ink);font-size:16px}
+.cyc{background:var(--pan);border-radius:14px;padding:10px 12px}
+.cyc .row{display:flex;justify-content:space-between;align-items:baseline}
+.cyc .lbl{color:var(--dim);font-size:14px}
+#cycT{font-size:30px;font-weight:700}
+.bar{height:12px;background:#262c35;border-radius:6px;margin-top:6px;overflow:hidden}
+#cycBar{height:100%;width:0;background:var(--ink);border-radius:6px}
+.cyc.due{background:var(--red)} .cyc.due .lbl{color:#fff} .cyc.due #cycBar{background:#fff}
+.cyc.soon #cycBar{background:var(--shk)}
+#alerts{display:flex;flex-direction:column;gap:8px}
+.al{border-radius:14px;padding:12px 14px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.al small{font-size:13px;font-weight:600;opacity:.9;white-space:nowrap;text-align:right}
+.al.adr{background:var(--adr);color:#fff}.al.ami{background:var(--ami);color:#06221f}.al.info{background:var(--pan);color:var(--dim);font-weight:600;font-size:16px}
+.blink{animation:bl 1s steps(2,start) infinite}
+@keyframes bl{50%{filter:brightness(1.45)}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none;outline:4px solid #fff}}
+.rh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rh button{background:var(--pan);padding:14px 8px;font-size:17px;font-weight:700;border:3px solid transparent;line-height:1.15}
+.rh button small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+.rh button.on{border-color:var(--ink);background:#232a33}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{padding:18px 10px;font-size:22px;font-weight:800;line-height:1.1;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.big small{font-size:14px;font-weight:600;opacity:.85}
+.big:active{transform:scale(.97);filter:brightness(1.2)}
+#bShock{background:var(--shk);color:#1d1600}
+#bAdr{background:var(--adr);color:#fff}
+#bAmi{background:var(--ami);color:#06221f;grid-column:1/-1;min-height:64px;font-size:19px;flex-direction:row;gap:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:var(--pan);padding:10px 8px;font-size:14px;min-height:48px;flex:1;white-space:nowrap}
+#bAmi.idle{opacity:.45}
+#bEnd,#bEnd2{color:var(--red);font-weight:700}
+#bEnd.arm,#bEnd2.arm{background:var(--red);color:#fff}
+.log{background:var(--pan);border-radius:14px;padding:10px 12px;font-size:14px;max-height:34vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.log div{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid #222832}
+.log div:last-child{border:0}
+.log .t{color:var(--dim);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#flash{position:fixed;inset:0;pointer-events:none;border:10px solid var(--red);opacity:0}
+#flash.on{animation:fl 1s steps(2,start) infinite}
+@keyframes fl{50%{opacity:1}}
+/* Ende */
+#bRosc{background:var(--ok);color:#04210f;min-height:64px;font-size:20px}
+#bHits{background:var(--pan);min-height:64px;font-size:18px}
+#bHits.rem{background:#fff;color:#000}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#bMet.on{background:var(--ink);color:#000;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(5,6,8,.96);z-index:5;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.ov .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.ov h3{margin:4px 0;font-size:24px}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hl button{background:var(--pan);padding:12px 10px;min-height:60px;text-align:left;font-size:15px;hyphens:manual;overflow-wrap:anywhere;font-weight:600;border:3px solid transparent}
+.hl button.on{border-color:var(--ok);color:var(--ok)}
+.hl button.on::before{content:"✓ "}
+.close{background:var(--ink);color:#000;font-weight:800;padding:16px;font-size:18px}
+#rosc .rt{font-size:clamp(56px,18vw,96px);font-weight:800;line-height:1;color:var(--ok)}
+.goals{background:var(--pan);border-radius:14px;padding:6px 14px}
+.goals div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #262c35;font-size:16px}
+.goals div:last-child{border:0}
+.goals span{flex:1 1 auto}.goals b{flex:none;white-space:nowrap;text-align:right}
+#bReArr{background:var(--red);color:#fff;font-weight:800;padding:18px;font-size:19px}
+#end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
+#endSum{color:var(--dim)}
+#end .tools button{flex:1 1 40%}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+
+<section id="start" class="wrap">
+  <h1>Rea-Timer</h1>
+  <button id="bStart">REA STARTEN</button>
+  <button id="resume" class="hide">Laufende Rea fortsetzen</button>
+  <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Ton an, Bildschirm bleibt an, solange die Seite offen ist.</p>
+</section>
+
+<section id="run" class="wrap hide">
+  <div class="top">
+    <div id="total" class="num">00:00</div>
+    <div class="side">Start<b id="startClock" class="num">--:--</b><span id="wl"></span></div>
+  </div>
+
+  <div class="cyc" id="cyc">
+    <div class="row"><span class="lbl" id="cycLbl">Zyklus 1 · Rhythmuscheck in</span><span id="cycT" class="num">2:00</span></div>
+    <div class="bar"><div id="cycBar"></div></div>
+  </div>
+
+  <div id="alerts"></div>
+
+  <div class="rh">
+    <button id="bS" data-r="s">Schockbar<small>VF / pVT</small></button>
+    <button id="bN" data-r="n">Nicht schockbar<small>PEA / Asystolie</small></button>
+  </div>
+
+  <div class="acts">
+    <button id="bShock" class="big">⚡ SCHOCK<small id="shockInfo">0 Schocks</small></button>
+    <button id="bAdr" class="big">ADRENALIN<small id="adrInfo">1 mg · 0×</small></button>
+    <button id="bAmi" class="big"><span id="amiTxt">AMIODARON 300 mg</span><small id="amiInfo"></small></button>
+    <button id="bHits" class="big">4H / HITS<small id="hitsInfo">0/8</small></button>
+    <button id="bRosc" class="big">ROSC</button>
+  </div>
+
+  <div class="tools">
+    <button id="bUndo">↶ Zurück</button>
+    <button id="bInt">Adr. <b id="intV">4</b> min</button>
+    <button id="bMute">Ton an</button>
+    <button id="bMet">Metronom</button>
+    <button id="bEnd">Beenden</button>
+  </div>
+
+  <div class="log num" id="log"></div>
+</section>
+
+<section id="end" class="wrap hide">
+  <h2 id="endTitle">Rea beendet</h2>
+  <div id="endSum"></div>
+  <div class="tools">
+    <button id="bCopy">Protokoll kopieren</button>
+    <button id="bNew">Neue Rea</button>
+  </div>
+  <div class="log num" id="log2" style="max-height:none"></div>
+  <p class="note">Protokoll ersetzt keine Dokumentation.</p>
+</section>
+
+<section id="hits" class="ov hide"><div class="in">
+  <h3>Reversible Ursachen</h3>
+  <div class="hl" id="hl"></div>
+  <button class="close" id="hitsClose">Schließen</button>
+</div></section>
+
+<section id="rosc" class="wrap hide">
+  <div class="side" style="text-align:left">ROSC seit</div>
+  <div class="rt num" id="roscT">00:00</div>
+  <div class="side" style="text-align:left" id="roscInfo"></div>
+  <div class="goals">
+    <div><span>SpO₂</span><b>94–98 %</b></div>
+    <div><span>paCO₂ (Normokapnie)</span><b>35–45 mmHg</b></div>
+    <div><span>MAP</span><b>&gt; 60–65 mmHg</b></div>
+    <div><span>Temperatur bei Koma: Fieber aktiv vermeiden</span><b>≤ 37,5 °C</b></div>
+    <div><span>12-Kanal-EKG: persistierende ST-Hebung</span><b>sofort Koro</b></div>
+  </div>
+  <p class="note">Post-ROSC-Ziele nach ERC/ESICM 2025 Post-Resuscitation Care.</p>
+  <button id="bReArr">ERNEUTER STILLSTAND</button>
+  <div class="tools">
+    <button id="bUndo2">↶ Zurück</button>
+    <button id="bEnd2">Beenden</button>
+  </div>
+  <div class="log num" id="log3"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+{
+const KEY='reaTimer.v1', CYCLE=120000;
+const $=id=>document.getElementById(id);
+let S=null, hist=[], muted=false, ac=null, wake=null, lastBeep={}, endArm=0;
+
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+const fmtS=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clock=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+
+/* --- Ton & Vibration --- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(n,f){if(muted||!ac)return;try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.32;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}}catch(e){}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+/* Alarm feuert beim Eintreten und dann alle 20 s, solange offen */
+function alarm(key,n,f,v){const now=Date.now();if(!lastBeep[key]||now-lastBeep[key]>20000){lastBeep[key]=now;beep(n,f);vib(v)}}
+
+/* --- Wake Lock --- */
+async function lock(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&S&&!S.end){wake=await navigator.wakeLock.request('screen');$('wl').textContent='';wake.addEventListener('release',()=>{wake=null})}}catch(e){$('wl').textContent='Display-Sperre nicht verhindert'}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock();tick()}});
+
+/* --- Zustand --- */
+function fresh(){const t=Date.now();return{t0:t,cyc0:t,cycN:1,rhythm:null,shocks:0,adr:[],ami:[],log:[{t,txt:'Rea-Beginn'}],int:4,end:null,hits:{},rosc:null,roscAcc:0}}
+const cpr=now=>now-S.t0-(S.roscAcc||0)-(S.rosc?now-S.rosc:0); // reine CPR-Dauer ohne ROSC-Phasen
+function act(txt,fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();S.log.push({t:Date.now(),txt});save();render();tick()}
+function newCycle(){const t=Date.now();if(t-S.cyc0>30000)S.cycN++;S.cyc0=t;lastBeep.cyc=0} // Rhythmuscheck + Schock kurz nacheinander = ein Zyklus
+
+function show(id){for(const s of['start','run','end','rosc'])$(s).classList.toggle('hide',s!==id)}
+
+function begin(){audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
+$('bStart').onclick=begin;
+$('resume').onclick=()=>{audio();show('run');render();lock()};
+
+$('bS').onclick=()=>act('Rhythmus: schockbar (VF/pVT)',()=>{S.rhythm='s';newCycle()});
+$('bN').onclick=()=>act('Rhythmus: nicht schockbar',()=>{S.rhythm='n';newCycle()});
+$('bShock').onclick=()=>{audio();act('Schock '+(S.shocks+1),()=>{S.shocks++;S.rhythm='s';newCycle()})};
+$('bAdr').onclick=()=>{audio();act('Adrenalin 1 mg ('+(S.adr.length+1)+'.)',()=>{S.adr.push(Date.now());lastBeep.adr=0})};
+$('bAmi').onclick=()=>{audio();const d=S.ami.length?150:300;act('Amiodaron '+d+' mg',()=>{S.ami.push(Date.now());lastBeep.ami=0})};
+function undo(){if(!hist.length){toast('Nichts rückgängig zu machen');return}const last=S.log[S.log.length-1];S=JSON.parse(hist.pop());save();show(S.rosc?'rosc':'run');render();tick();toast('Rückgängig: '+last.txt)}
+$('bUndo').onclick=undo;$('bUndo2').onclick=undo;
+$('bInt').onclick=()=>{const n=S.int>=5?3:S.int+1;act('Adrenalin-Intervall '+n+' min',()=>{S.int=n})};
+$('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'Ton aus':'Ton an';if(!muted){audio();beep(1,880)}};
+$('bEnd').onclick=()=>{
+  const b=$('bEnd');
+  if(Date.now()-endArm<4000){finish();return}
+  endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';
+  setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000);
+};
+function finish(){metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}renderEnd()}
+$('bNew').onclick=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}show('start');$('resume').classList.add('hide');$('flash').classList.remove('on')};
+$('bCopy').onclick=async()=>{const t=logText();try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich, Text markieren')}};
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+
+
+/* --- 4H / HITS --- */
+const HITS=['Hypoxie','Hypovolämie','Hypo-/Hyper\u00adkaliämie, metabolisch','Hypo-/Hyper\u00adthermie','Herzbeutel\u00adtamponade','Intoxikation','Thrombose (koronar/LAE)','Spannungs\u00adpneumothorax'];
+function renderHits(){const h=S.hits||{};$('hl').innerHTML=HITS.map((x,i)=>'<button data-i="'+i+'" class="'+(h[i]?'on':'')+'">'+x+'</button>').join('');$('hitsInfo').textContent=Object.keys(h).length+'/8 geprüft'}
+$('bHits').onclick=()=>{S.hitsSeen=1;save();renderHits();$('hits').classList.remove('hide')};
+$('hitsClose').onclick=()=>$('hits').classList.add('hide');
+$('hl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.hits=S.hits||{};const on=!S.hits[i];act((on?'Geprüft: ':'Nicht mehr geprüft: ')+HITS[i],()=>{if(on)S.hits[i]=1;else delete S.hits[i]});renderHits()};
+
+/* --- ROSC --- */
+$('bRosc').onclick=()=>{metOff();act('ROSC',()=>{S.rosc=Date.now()});show('rosc');render()};
+$('bReArr').onclick=()=>{audio();act('Erneuter Kreislaufstillstand',()=>{S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null;S.rhythm=null;S.cyc0=Date.now();S.cycN++;lastBeep={}});show('run');render();lock()};
+$('bEnd2').onclick=()=>{const b=$('bEnd2');if(Date.now()-endArm<4000){finish();return}endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000)};
+
+/* --- Metronom 110/min --- */
+let met=null,metNext=0;
+function metOff(){if(met){clearInterval(met);met=null}$('bMet').classList.remove('on');$('bMet').textContent='Metronom'}
+function click(t){try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1500;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.4,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}catch(e){}}
+$('bMet').onclick=()=>{if(met){metOff();return}audio();if(!ac)return;metNext=ac.currentTime+0.05;met=setInterval(()=>{while(metNext<ac.currentTime+0.2){if(!muted)click(metNext);metNext+=60/110}},50);$('bMet').classList.add('on');$('bMet').textContent='♩ 110/min'};
+
+/* --- Leitlinienlogik (ERC 2025 ALS) --- */
+function due(now){
+  const out=[];const iv=S.int*60000;
+  // Adrenalin: nicht schockbar sofort; schockbar nach 3. Schock; danach alle 3–5 min
+  if(!S.adr.length){
+    if(S.rhythm==='n'||S.shocks>=3)out.push({k:'adr',due:true,txt:'ADRENALIN 1 mg JETZT',sub:S.rhythm==='n'&&S.shocks<3?'nicht schockbar':'nach 3. Schock'});
+    else if(S.rhythm==='s')out.push({k:'adr',due:false,txt:'Adrenalin nach 3. Schock',sub:'noch '+(3-S.shocks)+' Schock'+(3-S.shocks>1?'s':'')});
+  }else{
+    const since=now-S.adr[S.adr.length-1];
+    if(since>=iv)out.push({k:'adr',due:true,txt:'ADRENALIN 1 mg JETZT',sub:'letzte vor '+fmtS(since)});
+    else out.push({k:'adr',due:false,txt:'Adrenalin in '+fmtS(iv-since),sub:since>=180000?'ab jetzt möglich':'letzte vor '+fmtS(since)});
+  }
+  // Amiodaron: 300 mg nach 3. Schock, 150 mg nach 5. Schock, nur bei weiter VF/pVT (Schocks kumulativ, refraktär oder rezidivierend)
+  if(S.rhythm==='s'&&S.shocks>=3&&S.ami.length===0)out.push({k:'ami',due:true,txt:'AMIODARON 300 mg',sub:'nach 3. Schock'});
+  else if(S.rhythm==='s'&&S.shocks>=5&&S.ami.length===1)out.push({k:'ami',due:true,txt:'AMIODARON 150 mg',sub:'nach 5. Schock'});
+  // Refraktäres VF: Vektorwechsel erwägen
+  if(S.rhythm==='s'&&S.shocks>=3)out.push({k:'pad',due:false,txt:'Pads anterior-posterior erwägen',sub:'nach 3 Schocks'});
+  return out;
+}
+
+function render(){
+  if(!S)return;
+  $('startClock').textContent=new Date(S.t0).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  $('bS').classList.toggle('on',S.rhythm==='s');$('bN').classList.toggle('on',S.rhythm==='n');
+  $('shockInfo').textContent=S.shocks+(S.shocks===1?' Schock':' Schocks');
+  $('amiTxt').textContent='AMIODARON '+(S.ami.length?150:300)+' mg';
+  $('amiInfo').textContent=S.ami.length?S.ami.length+'× gegeben':'';
+  $('intV').textContent=S.int;
+  $('log').innerHTML=logHtml(true);
+  $('log3').innerHTML=logHtml(true);renderHits();
+  if(S.rosc)$('roscInfo').textContent='CPR-Dauer '+fmt(cpr(S.rosc))+' · ROSC um '+clock(S.rosc).slice(0,5);
+}
+function logHtml(rev){const l=S.log.map(e=>'<div><span class="t">+'+fmt(e.t-S.t0)+' · '+clock(e.t)+'</span><span>'+esc(e.txt)+'</span></div>');return (rev?l.reverse():l).join('')}
+function logText(){return 'Rea-Protokoll '+new Date(S.t0).toLocaleDateString('de-DE')+'\n'+S.log.map(e=>'+'+fmt(e.t-S.t0)+'  '+clock(e.t)+'  '+e.txt).join('\n')}
+
+function tick(){
+  if(S&&S.rosc&&!S.end){$('flash').classList.remove('on');$('roscT').textContent=fmt(Date.now()-S.rosc);return}
+  if(!S||S.end||$('run').classList.contains('hide'))return;
+  const now=Date.now();
+  $('total').textContent=fmt(cpr(now));
+  if(!S.hitsSeen&&S.cycN>=2&&!Object.keys(S.hits||{}).length){$('bHits').classList.add('rem','blink');if(!lastBeep.hits){lastBeep.hits=1;beep(1,600)}}else $('bHits').classList.remove('rem','blink');
+  // Zyklus
+  const c=now-S.cyc0,c2=$('cyc');
+  $('cycBar').style.width=Math.min(100,c/CYCLE*100)+'%';
+  const cdue=c>=CYCLE;
+  c2.classList.toggle('due',cdue);c2.classList.toggle('blink',cdue);c2.classList.toggle('soon',!cdue&&c>=CYCLE-15000);
+  $('cycLbl').textContent=cdue?'RHYTHMUSCHECK! Zyklus '+S.cycN+' vorbei seit':'Zyklus '+S.cycN+' · Rhythmuscheck in';
+  $('cycT').textContent=cdue?fmtS(c-CYCLE):fmtS(CYCLE-c);
+  if(!cdue&&c>=CYCLE-15000&&lastBeep.pre!==S.cyc0){lastBeep.pre=S.cyc0;beep(1,660)} // 15 s vorher: Defi laden / Wechsel vorbereiten
+  if(cdue)alarm('cyc',2,880,[300,150,300]);
+  // Medikamente
+  const d=due(now);
+  $('alerts').innerHTML=d.length?d.map(a=>'<div class="al '+(a.due?a.k+' blink':'info')+'"><span>'+esc(a.txt)+'</span><small>'+esc(a.sub)+'</small></div>').join(''):'<div class="al info"><span>Rhythmus wählen</span></div>';
+  for(const a of d)if(a.due)alarm(a.k,3,a.k==='adr'?1040:760,[500,200,500,200,500]);
+  $('flash').classList.toggle('on',cdue||d.some(a=>a.due));
+  $('bAmi').classList.toggle('idle',!d.some(a=>a.k==='ami'));
+  // Adrenalin-Info
+  $('adrInfo').textContent='1 mg · '+S.adr.length+'×'+(S.adr.length?' · vor '+fmtS(now-S.adr[S.adr.length-1]):'');
+}
+setInterval(tick,250);
+
+function renderEnd(){
+  show('end');$('flash').classList.remove('on');
+  $('endTitle').textContent='Rea beendet, CPR-Dauer '+fmt(cpr(S.end));
+  $('endSum').textContent=S.shocks+' Schocks · Adrenalin '+S.adr.length+'× · Amiodaron '+(S.ami.length?S.ami.map((_,i)=>i?150:300).join(' + ')+' mg':'0');
+  $('log2').innerHTML=logHtml(false);
+}
+
+/* --- Wiederaufnahme nach Neuladen --- */
+const old=load();
+if(old&&old.t0){S=old;if(S.end)renderEnd();else if(S.rosc){show('rosc');render()}else{$('resume').classList.remove('hide');$('resume').textContent='Laufende Rea fortsetzen ('+fmt(Date.now()-S.t0)+')'}}
+
+/* --- Offline (nur bei eigener Installation, nicht in der Vorschau) --- */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
