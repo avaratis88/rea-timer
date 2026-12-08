@@ -100,6 +100,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .goals div:last-child{border:0}
 .goals span{flex:1 1 auto}.goals b{flex:none;white-space:nowrap;text-align:right}
 #bReArr{background:var(--red);color:#fff;font-weight:800;padding:18px;font-size:19px}
+#bTest0{background:var(--pan);padding:16px;font-size:18px}
+.aw{background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-weight:800;font-size:17px;cursor:pointer}
 #end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
 #endSum{color:var(--dim)}
 #end .tools button{flex:1 1 40%}
@@ -111,8 +113,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section id="start" class="wrap">
   <h1>Rea-Timer</h1>
   <button id="bStart">REA STARTEN</button>
+  <button id="bTest0" class="tt">Ton testen</button>
+  <div id="audWarn0" class="aw hide">Ton blockiert. Einmal tippen zum Freigeben.</div>
   <button id="resume" class="hide">Laufende Rea fortsetzen</button>
-  <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Ton an, Bildschirm bleibt an, solange die Seite offen ist.</p>
+  <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Lautstärke hoch, iPhone-Klingelschalter möglichst auf laut. Vorher „Ton testen“. Vibration gibt es auf dem iPhone nicht.</p>
 </section>
 
 <section id="run" class="wrap hide">
@@ -126,6 +130,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="bar"><div id="cycBar"></div></div>
   </div>
 
+  <div id="audWarn" class="aw hide">Ton blockiert. Hier tippen.</div>
   <div id="alerts"></div>
 
   <div class="rh">
@@ -146,6 +151,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="bInt">Adr. <b id="intV">4</b> min</button>
     <button id="bMute">Ton an</button>
     <button id="bMet">Metronom</button>
+    <button id="bTest">Ton testen</button>
     <button id="bEnd">Beenden</button>
   </div>
 
@@ -206,15 +212,29 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 
 /* --- Ton & Vibration --- */
-function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function beep(n,f){if(muted||!ac)return;try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.32;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}}catch(e){}}
+/* iOS: Web Audio ist bei Stummschalter stumm, außer die Audio-Session steht auf "playback".
+   Dafür: audioSession.type (Safari 17+) und ein stumm geloopter <audio>-Track als Fallback. */
+let keep=null;
+function silentWav(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function audio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','')}if(keep.paused)keep.play().catch(()=>{})}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().then(audState,audState);
+    const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
+  setTimeout(audState,300)}
+function audState(){const ok=ac&&ac.state==='running';for(const id of['audWarn','audWarn0'])$(id)&&$(id).classList.toggle('hide',ok||muted);return ok}
+document.addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running'||(keep&&keep.paused))audio()},true);
+function testTone(){audio();setTimeout(()=>{beep(2,880);vib([200,100,200]);toast(audState()?'Ton läuft – nichts gehört? Lautstärke prüfen':'Ton blockiert – nochmal tippen')},150)}
+function beep(n,f){if(muted||!ac)return;if(ac.state!=='running'){try{ac.resume()}catch(e){}audState()}try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.32;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}}catch(e){}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 /* Alarm feuert beim Eintreten und dann alle 20 s, solange offen */
 function alarm(key,n,f,v){const now=Date.now();if(!lastBeep[key]||now-lastBeep[key]>20000){lastBeep[key]=now;beep(n,f);vib(v)}}
 
 /* --- Wake Lock --- */
 async function lock(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&S&&!S.end){wake=await navigator.wakeLock.request('screen');$('wl').textContent='';wake.addEventListener('release',()=>{wake=null})}}catch(e){$('wl').textContent='Display-Sperre nicht verhindert'}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock();tick()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock();tick();if(ac&&ac.state!=='running')ac.resume().then(audState,audState);setTimeout(audState,500)}});
 
 /* --- Zustand --- */
 function fresh(){const t=Date.now();return{t0:t,cyc0:t,cycN:1,rhythm:null,shocks:0,adr:[],ami:[],log:[{t,txt:'Rea-Beginn'}],int:4,end:null,hits:{},rosc:null,roscAcc:0}}
@@ -226,6 +246,7 @@ function show(id){for(const s of['start','run','end','rosc'])$(s).classList.togg
 
 function begin(){audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
 $('bStart').onclick=begin;
+$('bTest0').onclick=testTone;$('bTest').onclick=testTone;$('audWarn').onclick=testTone;$('audWarn0').onclick=testTone;
 $('resume').onclick=()=>{audio();show('run');render();lock()};
 
 $('bS').onclick=()=>act('Rhythmus: schockbar (VF/pVT)',()=>{S.rhythm='s';newCycle()});
