@@ -36,36 +36,39 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .note{color:var(--dim);font-size:13px;line-height:1.45}
 #resume{background:var(--pan);padding:18px;font-size:18px}
 /* Lauf */
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#total{font-size:clamp(64px,22vw,112px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.top{height:clamp(60px,19vw,96px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#total{font-size:clamp(60px,19vw,96px);font-weight:800;line-height:1;letter-spacing:-.02em}
+#total.h{font-size:clamp(46px,14vw,76px)}
 .side{text-align:right;color:var(--dim);font-size:13px}
 .side b{display:block;color:var(--ink);font-size:16px}
 .cyc{background:var(--pan);border-radius:14px;padding:10px 12px}
 .cyc .row{display:flex;justify-content:space-between;align-items:baseline}
 .cyc .lbl{color:var(--dim);font-size:14px}
-#cycT{font-size:30px;font-weight:700}
+.cyc .lbl{white-space:nowrap}
+#cycT{font-size:30px;line-height:1.2;font-weight:700}
 .bar{height:12px;background:#262c35;border-radius:6px;margin-top:6px;overflow:hidden}
 #cycBar{height:100%;width:0;background:var(--ink);border-radius:6px}
 .cyc.due{background:var(--red)} .cyc.due .lbl{color:#fff} .cyc.due #cycBar{background:#fff}
 .cyc.soon #cycBar{background:var(--shk)}
-#alerts{display:flex;flex-direction:column;gap:8px}
-.al{border-radius:14px;padding:12px 14px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.al small{font-size:13px;font-weight:600;opacity:.9;white-space:nowrap;text-align:right}
-.al.adr{background:var(--adr);color:#fff}.al.ami{background:var(--ami);color:#06221f}.al.info{background:var(--pan);color:var(--dim);font-weight:600;font-size:16px}
+/* Feste Höhe: Hinweise dürfen die Tasten darunter nie verschieben */
+#alerts{display:grid;grid-template-rows:repeat(3,46px);gap:6px}
+.al{width:100%;height:46px;overflow:hidden;text-align:left;line-height:1.15;border-radius:12px;padding:0 12px;font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.al small{flex:none;font-size:12px;font-weight:600;opacity:.9;white-space:pre-line;text-align:right}
+.al.adr{background:var(--adr);color:#fff}.al.ami{background:var(--ami);color:#06221f}.al.info{background:var(--pan);color:var(--dim);font-weight:600;font-size:15px}.al.ser{background:var(--pan);color:var(--shk);border:2px solid var(--shk);font-size:15px}.al.none{visibility:hidden}
 .blink{animation:bl 1s steps(2,start) infinite}
 @keyframes bl{50%{filter:brightness(1.45)}}
 @media(prefers-reduced-motion:reduce){.blink{animation:none;outline:4px solid #fff}}
 .rh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rh button{background:var(--pan);padding:14px 8px;font-size:17px;font-weight:700;border:3px solid transparent;line-height:1.15}
+.rh button{background:var(--pan);padding:8px;min-height:56px;font-size:17px;font-weight:700;border:3px solid transparent;line-height:1.15}
 .rh button small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
 .rh button.on{border-color:var(--ink);background:#232a33}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{padding:18px 10px;font-size:22px;font-weight:800;line-height:1.1;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.big{padding:10px;font-size:22px;font-weight:800;line-height:1.1;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .big small{font-size:14px;font-weight:600;opacity:.85}
 .big:active{transform:scale(.97);filter:brightness(1.2)}
 #bShock{background:var(--shk);color:#1d1600}
 #bAdr{background:var(--adr);color:#fff}
-#bAmi{background:var(--ami);color:#06221f;grid-column:1/-1;min-height:64px;font-size:19px;flex-direction:row;gap:10px}
+#bAmi{background:var(--ami);color:#06221f;grid-column:1/-1;min-height:54px;font-size:19px;flex-direction:row;gap:10px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools button{background:var(--pan);padding:10px 8px;font-size:14px;min-height:48px;flex:1;white-space:nowrap}
 #bAmi.idle{opacity:.45}
@@ -75,17 +78,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .log div{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid #222832}
 .log div:last-child{border:0}
 .log .t{color:var(--dim);white-space:nowrap}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast{z-index:7;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
-#flash{position:fixed;inset:0;pointer-events:none;border:10px solid var(--red);opacity:0}
+#flash{position:fixed;inset:0;z-index:6;pointer-events:none;border:10px solid var(--red);opacity:0}
 #flash.on{animation:fl 1s steps(2,start) infinite}
 @keyframes fl{50%{opacity:1}}
 /* Ende */
-#bRosc{background:var(--ok);color:#04210f;min-height:64px;font-size:20px}
-#bHits{background:var(--pan);min-height:64px;font-size:18px}
+#bRosc{background:var(--ok);color:#04210f;min-height:56px;font-size:20px}
+#bHits{background:var(--pan);min-height:56px;font-size:18px}
 #bHits.rem{background:#fff;color:#000}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#bMet.on{background:var(--ink);color:#000;font-weight:700}
+#bEnd{grid-column:1/-1}
+#bMet.on,#bVoice.on{background:var(--ink);color:#000;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(5,6,8,.96);z-index:5;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 .ov .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .ov h3{margin:4px 0;font-size:24px}
@@ -94,14 +98,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hl button.on{border-color:var(--ok);color:var(--ok)}
 .hl button.on::before{content:"✓ "}
 .close{background:var(--ink);color:#000;font-weight:800;padding:16px;font-size:18px}
+/* 4H/HITS liegt unter Zeit, Zyklus und Hinweisen; top setzt placeHits() */
+#hits{padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.ovh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hits .ovh{top:-8px;background:var(--bg);padding:4px 0}
+.ovh .close{padding:12px 18px;font-size:16px}
+#archL details{background:var(--pan);border-radius:14px;padding:12px}
+#archL summary{font-weight:700;padding:6px 0}
+#archL .log{max-height:none;padding:6px 0}
+#archL button{background:#262c35;padding:12px;width:100%}
 #rosc .rt{font-size:clamp(56px,18vw,96px);font-weight:800;line-height:1;color:var(--ok)}
 .goals{background:var(--pan);border-radius:14px;padding:6px 14px}
 .goals div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #262c35;font-size:16px}
 .goals div:last-child{border:0}
 .goals span{flex:1 1 auto}.goals b{flex:none;white-space:nowrap;text-align:right}
 #bReArr{background:var(--red);color:#fff;font-weight:800;padding:18px;font-size:19px}
-#bTest0{background:var(--pan);padding:16px;font-size:18px}
+#bTest0,#bArch{background:var(--pan);padding:16px;font-size:18px}
 .aw{background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-weight:800;font-size:17px;cursor:pointer}
+.side .aw{padding:5px 8px;border-radius:8px;font-size:13px;line-height:1.2;margin-top:3px}
 #end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
 #endSum{color:var(--dim)}
 #end .tools button{flex:1 1 40%}
@@ -116,13 +130,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button id="bTest0" class="tt">Ton testen</button>
   <div id="audWarn0" class="aw hide">Ton blockiert. Einmal tippen zum Freigeben.</div>
   <button id="resume" class="hide">Laufende Rea fortsetzen</button>
+  <button id="bArch" class="tt hide">Letzte Protokolle</button>
   <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Lautstärke hoch, iPhone-Klingelschalter möglichst auf laut. Vorher „Ton testen“. Vibration gibt es auf dem iPhone nicht.</p>
 </section>
 
 <section id="run" class="wrap hide">
   <div class="top">
     <div id="total" class="num">00:00</div>
-    <div class="side">Start<b id="startClock" class="num">--:--</b><span id="wl"></span></div>
+    <div class="side">Start <b id="startClock" class="num" style="display:inline">--:--</b><div id="wl"></div><div id="audWarn" class="aw hide">Ton blockiert. Tippen.</div></div>
   </div>
 
   <div class="cyc" id="cyc">
@@ -130,8 +145,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="bar"><div id="cycBar"></div></div>
   </div>
 
-  <div id="audWarn" class="aw hide">Ton blockiert. Hier tippen.</div>
-  <div id="alerts"></div>
+  <div id="alerts">
+    <button id="alAdr" class="al none" data-k="adr"><span></span><small></small></button>
+    <button id="alAmi" class="al none" data-k="ami"><span></span><small></small></button>
+    <button id="alPad" class="al none" data-k="pad"><span></span><small></small></button>
+  </div>
 
   <div class="rh">
     <button id="bS" data-r="s">Schockbar<small>VF / pVT</small></button>
@@ -151,6 +169,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="bInt">Adr. <b id="intV">4</b> min</button>
     <button id="bMute">Ton an</button>
     <button id="bMet">Metronom</button>
+    <button id="bVoice">Ansage aus</button>
     <button id="bTest">Ton testen</button>
     <button id="bEnd">Beenden</button>
   </div>
@@ -164,15 +183,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="tools">
     <button id="bCopy">Protokoll kopieren</button>
     <button id="bNew">Neue Rea</button>
+    <button id="bUndo3" style="grid-column:1/-1">↶ Beenden zurücknehmen</button>
   </div>
   <div class="log num" id="log2" style="max-height:none"></div>
-  <p class="note">Protokoll ersetzt keine Dokumentation.</p>
+  <p class="note">Protokoll ersetzt keine Dokumentation. Die letzten 10 Protokolle bleiben auf diesem Gerät gespeichert.</p>
 </section>
 
 <section id="hits" class="ov hide"><div class="in">
-  <h3>Reversible Ursachen</h3>
+  <div class="ovh"><h3>Reversible Ursachen</h3><button class="close" id="hitsClose">Schließen</button></div>
   <div class="hl" id="hl"></div>
-  <button class="close" id="hitsClose">Schließen</button>
+</div></section>
+
+<section id="arch" class="ov hide"><div class="in">
+  <div class="ovh"><h3>Letzte Protokolle</h3><button class="close" id="archClose">Schließen</button></div>
+  <div id="archL" class="in"></div>
 </div></section>
 
 <section id="rosc" class="wrap hide">
@@ -199,7 +223,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <script>
 {
-const KEY='reaTimer.v1', CYCLE=120000;
+const KEY='reaTimer.v1', HKEY=KEY+'.hist', AKEY=KEY+'.archiv', VKEY=KEY+'.ansage', CYCLE=120000, STALE=3600000;
 const $=id=>document.getElementById(id);
 let S=null, hist=[], muted=false, ac=null, wake=null, lastBeep={}, endArm=0;
 
@@ -208,8 +232,11 @@ const fmtS=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+'
 const clock=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(){put(KEY,S);put(HKEY,hist)}
+/* Protokoll ablegen, bevor eine neue Rea es ersetzt; die letzten 10 bleiben */
+function archive(){if(!S)return;put(AKEY,[S,...(get(AKEY)||[])].slice(0,10));S=null;hist=[];try{localStorage.removeItem(KEY);localStorage.removeItem(HKEY)}catch(e){}}
 
 /* --- Ton & Vibration --- */
 /* iOS: Web Audio ist bei Stummschalter stumm, außer die Audio-Session steht auf "playback".
@@ -227,46 +254,69 @@ function audio(){
 function audState(){const ok=ac&&ac.state==='running';for(const id of['audWarn','audWarn0'])$(id)&&$(id).classList.toggle('hide',ok||muted);return ok}
 document.addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running'||(keep&&keep.paused))audio()},true);
 function testTone(){audio();setTimeout(()=>{beep(2,880);vib([200,100,200]);toast(audState()?'Ton läuft – nichts gehört? Lautstärke prüfen':'Ton blockiert – nochmal tippen')},150)}
-function beep(n,f){if(muted||!ac)return;if(ac.state!=='running'){try{ac.resume()}catch(e){}audState()}try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.32;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}}catch(e){}}
+/* Töne nacheinander: jeder Alarm beginnt erst, wenn der vorige zu Ende ist */
+let toneEnd=0;
+function beep(n,f){if(muted||!ac)return;if(ac.state!=='running'){try{ac.resume()}catch(e){}audState()}try{const t0=Math.max(ac.currentTime,toneEnd);toneEnd=t0+n*0.32+0.35;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*0.32;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}}catch(e){}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 /* Alarm feuert beim Eintreten und dann alle 20 s, solange offen */
-function alarm(key,n,f,v){const now=Date.now();if(!lastBeep[key]||now-lastBeep[key]>20000){lastBeep[key]=now;beep(n,f);vib(v)}}
+function alarm(key,n,f,v,say){const now=Date.now();if(!lastBeep[key]||now-lastBeep[key]>20000){lastBeep[key]=now;beep(n,f);vib(v);speak(say)}}
+/* Sprachansage (optional): nach den Tönen, der Browser reiht mehrere Ansagen selbst ein */
+let voice=!!get(VKEY);
+function speak(t){if(!voice||muted||!t||!window.speechSynthesis)return;const wait=ac&&ac.state==='running'?Math.max(0,toneEnd-ac.currentTime)*1000:0;setTimeout(()=>{if(!voice||muted)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}},wait)}
+function voiceBtn(){$('bVoice').textContent=voice?'Ansage an':'Ansage aus';$('bVoice').classList.toggle('on',voice)}
 
 /* --- Wake Lock --- */
 async function lock(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&S&&!S.end){wake=await navigator.wakeLock.request('screen');$('wl').textContent='';wake.addEventListener('release',()=>{wake=null})}}catch(e){$('wl').textContent='Display-Sperre nicht verhindert'}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock();tick();if(ac&&ac.state!=='running')ac.resume().then(audState,audState);setTimeout(audState,500)}});
 
 /* --- Zustand --- */
-function fresh(){const t=Date.now();return{t0:t,cyc0:t,cycN:1,rhythm:null,shocks:0,adr:[],ami:[],log:[{t,txt:'Rea-Beginn'}],int:4,end:null,hits:{},rosc:null,roscAcc:0}}
+function fresh(){const t=Date.now();return{t0:t,cyc0:t,cycN:1,rhythm:null,shocks:0,adr:[],ami:[],log:[{t,txt:'Rea-Beginn'}],int:4,end:null,hits:{},rosc:null,roscAcc:0,off:0,sh1:0,amiS:0}}
 const cpr=now=>now-S.t0-(S.roscAcc||0)-(S.rosc?now-S.rosc:0); // reine CPR-Dauer ohne ROSC-Phasen
 function act(txt,fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();S.log.push({t:Date.now(),txt});save();render();tick()}
+/* Doppeltipp-Sperre: dieselbe Eingabe innerhalb von ms zählt nicht noch einmal */
+let locks={};
+function twice(k,ms){const n=Date.now();if(locks[k]&&n-locks[k]<ms){toast('Schon eingetragen');return true}locks[k]=n;return false}
+const eff=()=>S.shocks-(S.off||0); // initiale 3er-Serie zählt für Adrenalin und Amiodaron als 1. Schock (ERC 2025)
+const serOk=now=>!S.off&&!S.sawN&&!S.adr.length&&!S.ami.length&&!S.roscAcc&&(S.shocks===0||(S.shocks<=3&&now-S.sh1<60000));
 function newCycle(){const t=Date.now();if(t-S.cyc0>30000)S.cycN++;S.cyc0=t;lastBeep.cyc=0} // Rhythmuscheck + Schock kurz nacheinander = ein Zyklus
 
 function show(id){for(const s of['start','run','end','rosc'])$(s).classList.toggle('hide',s!==id)}
 
-function begin(){audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
+function begin(){archive();locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
 $('bStart').onclick=begin;
 $('bTest0').onclick=testTone;$('bTest').onclick=testTone;$('audWarn').onclick=testTone;$('audWarn0').onclick=testTone;
-$('resume').onclick=()=>{audio();show('run');render();lock()};
+$('resume').onclick=()=>{audio();show(S.rosc?'rosc':'run');render();lock();tick()};
 
-$('bS').onclick=()=>act('Rhythmus: schockbar (VF/pVT)',()=>{S.rhythm='s';newCycle()});
-$('bN').onclick=()=>act('Rhythmus: nicht schockbar',()=>{S.rhythm='n';newCycle()});
-$('bShock').onclick=()=>{audio();act('Schock '+(S.shocks+1),()=>{S.shocks++;S.rhythm='s';newCycle()})};
-$('bAdr').onclick=()=>{audio();act('Adrenalin 1 mg ('+(S.adr.length+1)+'.)',()=>{S.adr.push(Date.now());lastBeep.adr=0})};
-$('bAmi').onclick=()=>{audio();const d=S.ami.length?150:300;act('Amiodaron '+d+' mg',()=>{S.ami.push(Date.now());lastBeep.ami=0})};
-function undo(){if(!hist.length){toast('Nichts rückgängig zu machen');return}const last=S.log[S.log.length-1];S=JSON.parse(hist.pop());save();show(S.rosc?'rosc':'run');render();tick();toast('Rückgängig: '+last.txt)}
-$('bUndo').onclick=undo;$('bUndo2').onclick=undo;
+$('bS').onclick=()=>{if(!twice('s',2000))act('Rhythmus: schockbar (VF/pVT)',()=>{S.rhythm='s';newCycle()})};
+$('bN').onclick=()=>{if(!twice('n',2000))act('Rhythmus: nicht schockbar',()=>{S.rhythm='n';S.sawN=1;newCycle()})};
+$('bShock').onclick=()=>{audio();if(twice('shock',2000))return;act('Schock '+(S.shocks+1),()=>{if(!S.shocks)S.sh1=Date.now();S.shocks++;S.rhythm='s';newCycle()})};
+function series(){audio();if(twice('ser',5000))return;act('Initiale 3er-Schockserie (zählt als 1. Schock)',()=>{S.shocks=3;S.off=2;S.rhythm='s';newCycle();lastBeep.adr=lastBeep.ami=0})}
+function giveAdr(){audio();if(twice('adr',5000))return;act('Adrenalin 1 mg ('+(S.adr.length+1)+'.)',()=>{S.adr.push(Date.now());lastBeep.adr=0})}
+function giveAmi(){audio();if(twice('ami',5000))return;if(S.ami.length>=2){toast('Amiodaron: 300 + 150 mg bereits gegeben');return}const d=S.ami.length?150:300;act('Amiodaron '+d+' mg',()=>{if(!S.ami.length)S.amiS=eff();S.ami.push(Date.now());lastBeep.ami=0})}
+$('bAdr').onclick=giveAdr;$('bAmi').onclick=giveAmi;
+/* Hinweisbanner tippen = Gabe eintragen */
+$('alAdr').onclick=e=>{if(e.currentTarget.dataset.due)giveAdr()};
+$('alAmi').onclick=e=>{if(e.currentTarget.dataset.due)giveAmi()};
+$('alPad').onclick=()=>{if(serOk(Date.now()))series()};
+function undo(){if(!hist.length){toast('Nichts rückgängig zu machen');return}const last=S.log[S.log.length-1];S=JSON.parse(hist.pop());locks={};save();show(S.rosc?'rosc':'run');render();tick();lock();toast('Rückgängig: '+last.txt)}
+$('bUndo').onclick=undo;$('bUndo2').onclick=undo;$('bUndo3').onclick=undo;
 $('bInt').onclick=()=>{const n=S.int>=5?3:S.int+1;act('Adrenalin-Intervall '+n+' min',()=>{S.int=n})};
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'Ton aus':'Ton an';if(!muted){audio();beep(1,880)}};
+$('bVoice').onclick=()=>{voice=!voice;put(VKEY,voice);voiceBtn();if(voice){audio();speak('Ansage an')}else try{speechSynthesis.cancel()}catch(e){}};voiceBtn();
 $('bEnd').onclick=()=>{
   const b=$('bEnd');
   if(Date.now()-endArm<4000){finish();return}
   endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';
   setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000);
 };
-function finish(){metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}renderEnd()}
-$('bNew').onclick=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}show('start');$('resume').classList.add('hide');$('flash').classList.remove('on')};
-$('bCopy').onclick=async()=>{const t=logText();try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich, Text markieren')}};
+function finish(){endArm=0;metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}renderEnd()}
+$('bNew').onclick=()=>{archive();home();$('flash').classList.remove('on')};
+function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run);if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')';$('bArch').classList.toggle('hide',!(get(AKEY)||[]).length)}
+$('bArch').onclick=()=>{const a=get(AKEY)||[];$('archL').innerHTML=a.map((x,i)=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><div class="log num">'+logHtml(false,x)+'</div><button data-i="'+i+'">Protokoll kopieren</button></details>').join('');$('arch').classList.remove('hide')};
+$('archL').onclick=e=>{const b=e.target.closest('button');if(b)copy((get(AKEY)||[])[+b.dataset.i])};
+$('archClose').onclick=()=>$('arch').classList.add('hide');
+$('bCopy').onclick=()=>copy(S);
+async function copy(x){const t=logText(x);try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich, Text markieren')}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
 
@@ -274,8 +324,10 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 /* --- 4H / HITS --- */
 const HITS=['Hypoxie','Hypovolämie','Hypo-/Hyper\u00adkaliämie, metabolisch','Hypo-/Hyper\u00adthermie','Herzbeutel\u00adtamponade','Intoxikation','Thrombose (koronar/LAE)','Spannungs\u00adpneumothorax'];
 function renderHits(){const h=S.hits||{};$('hl').innerHTML=HITS.map((x,i)=>'<button data-i="'+i+'" class="'+(h[i]?'on':'')+'">'+x+'</button>').join('');$('hitsInfo').textContent=Object.keys(h).length+'/8 geprüft'}
-$('bHits').onclick=()=>{S.hitsSeen=1;save();renderHits();$('hits').classList.remove('hide')};
-$('hitsClose').onclick=()=>$('hits').classList.add('hide');
+function placeHits(){if($('hits').classList.contains('hide'))return;scrollTo(0,0);$('hits').style.top=$('alerts').getBoundingClientRect().bottom+'px'}
+$('bHits').onclick=()=>{S.hitsSeen=1;save();renderHits();$('hits').classList.remove('hide');document.documentElement.style.overflow='hidden';placeHits();$('hits').scrollTop=0};
+$('hitsClose').onclick=()=>{$('hits').classList.add('hide');document.documentElement.style.overflow=''};
+addEventListener('resize',placeHits);
 $('hl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.hits=S.hits||{};const on=!S.hits[i];act((on?'Geprüft: ':'Nicht mehr geprüft: ')+HITS[i],()=>{if(on)S.hits[i]=1;else delete S.hits[i]});renderHits()};
 
 /* --- ROSC --- */
@@ -291,58 +343,70 @@ $('bMet').onclick=()=>{if(met){metOff();return}audio();if(!ac)return;metNext=ac.
 
 /* --- Leitlinienlogik (ERC 2025 ALS) --- */
 function due(now){
-  const out=[];const iv=S.int*60000;
+  const out=[];const iv=S.int*60000,sh=eff();
+  // Nach Beginn und nach erneutem Stillstand zuerst den Rhythmus abfragen
+  if(!S.rhythm)out.push({k:'adr',due:false,txt:'Rhythmus wählen',sub:''});
+  else
   // Adrenalin: nicht schockbar sofort; schockbar nach 3. Schock; danach alle 3–5 min
   if(!S.adr.length){
-    if(S.rhythm==='n'||S.shocks>=3)out.push({k:'adr',due:true,txt:'ADRENALIN 1 mg JETZT',sub:S.rhythm==='n'&&S.shocks<3?'nicht schockbar':'nach 3. Schock'});
-    else if(S.rhythm==='s')out.push({k:'adr',due:false,txt:'Adrenalin nach 3. Schock',sub:'noch '+(3-S.shocks)+' Schock'+(3-S.shocks>1?'s':'')});
+    if(S.rhythm==='n'||sh>=3)out.push({k:'adr',due:true,txt:'ADRENALIN 1 mg JETZT',sub:S.rhythm==='n'&&sh<3?'nicht schockbar':'nach 3. Schock'});
+    else if(S.rhythm==='s')out.push({k:'adr',due:false,txt:'Adrenalin nach 3. Schock',sub:'noch '+(3-sh)+' Schock'+(3-sh>1?'s':'')});
   }else{
     const since=now-S.adr[S.adr.length-1];
     if(since>=iv)out.push({k:'adr',due:true,txt:'ADRENALIN 1 mg JETZT',sub:'letzte vor '+fmtS(since)});
     else out.push({k:'adr',due:false,txt:'Adrenalin in '+fmtS(iv-since),sub:since>=180000?'ab jetzt möglich':'letzte vor '+fmtS(since)});
   }
   // Amiodaron: 300 mg nach 3. Schock, 150 mg nach 5. Schock, nur bei weiter VF/pVT (Schocks kumulativ, refraktär oder rezidivierend)
-  if(S.rhythm==='s'&&S.shocks>=3&&S.ami.length===0)out.push({k:'ami',due:true,txt:'AMIODARON 300 mg',sub:'nach 3. Schock'});
-  else if(S.rhythm==='s'&&S.shocks>=5&&S.ami.length===1)out.push({k:'ami',due:true,txt:'AMIODARON 150 mg',sub:'nach 5. Schock'});
-  // Refraktäres VF: Vektorwechsel erwägen
-  if(S.rhythm==='s'&&S.shocks>=3)out.push({k:'pad',due:false,txt:'Pads anterior-posterior erwägen',sub:'nach 3 Schocks'});
+  // Kam die 300-mg-Gabe verspätet, folgen 150 mg frühestens nach einem weiteren Schock (eigene Festlegung)
+  if(S.rhythm==='s'&&sh>=3&&S.ami.length===0)out.push({k:'ami',due:true,txt:'AMIODARON 300 mg',sub:'nach 3. Schock'});
+  else if(S.rhythm==='s'&&sh>=5&&S.ami.length===1&&sh>(S.amiS||0))out.push({k:'ami',due:true,txt:'AMIODARON 150 mg',sub:'nach 5. Schock'});
+  // Refraktäres VF: Vektorwechsel erwägen. Bis 60 s nach dem ersten Schock stattdessen die 3er-Serie anbieten
+  if(serOk(now))out.push({k:'pad',ser:true,txt:'3er-Schockserie eintragen',sub:'beobachtet, Monitor\nzählt als 1. Schock'});
+  else if(S.rhythm==='s'&&sh>=3)out.push({k:'pad',due:false,txt:'Pads a.-p. erwägen',sub:'nach 3 Schocks'});
   return out;
 }
+
+/* Drei feste Plätze; nur bei Änderung schreiben, sonst startet das Blinken ständig neu */
+function slot(id,a){const e=$(id),cls='al '+(!a?'none':a.ser?'ser':a.due?a.k+' blink':'info'),sub=a?a.sub+(a.due?'\ntippen = gegeben':''):'';
+  if(e.className!==cls)e.className=cls;
+  if(a&&e.firstChild.textContent!==a.txt)e.firstChild.textContent=a.txt;
+  if(a&&e.lastChild.textContent!==sub)e.lastChild.textContent=sub;
+  e.dataset.due=a&&a.due?'1':''}
 
 function render(){
   if(!S)return;
   $('startClock').textContent=new Date(S.t0).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   $('bS').classList.toggle('on',S.rhythm==='s');$('bN').classList.toggle('on',S.rhythm==='n');
-  $('shockInfo').textContent=S.shocks+(S.shocks===1?' Schock':' Schocks');
-  $('amiTxt').textContent='AMIODARON '+(S.ami.length?150:300)+' mg';
-  $('amiInfo').textContent=S.ami.length?S.ami.length+'× gegeben':'';
+  $('shockInfo').textContent=S.shocks+(S.shocks===1?' Schock':' Schocks')+(S.off?' (Serie = 1)':'');
+  $('amiTxt').textContent=S.ami.length>1?'AMIODARON':'AMIODARON '+(S.ami.length?150:300)+' mg';
+  $('amiInfo').textContent=S.ami.length>1?'300 + 150 mg gegeben':S.ami.length?'300 mg gegeben':'';
   $('intV').textContent=S.int;
   $('log').innerHTML=logHtml(true);
   $('log3').innerHTML=logHtml(true);renderHits();
   if(S.rosc)$('roscInfo').textContent='CPR-Dauer '+fmt(cpr(S.rosc))+' · ROSC um '+clock(S.rosc).slice(0,5);
 }
-function logHtml(rev){const l=S.log.map(e=>'<div><span class="t">+'+fmt(e.t-S.t0)+' · '+clock(e.t)+'</span><span>'+esc(e.txt)+'</span></div>');return (rev?l.reverse():l).join('')}
-function logText(){return 'Rea-Protokoll '+new Date(S.t0).toLocaleDateString('de-DE')+'\n'+S.log.map(e=>'+'+fmt(e.t-S.t0)+'  '+clock(e.t)+'  '+e.txt).join('\n')}
+function logHtml(rev,x=S){const l=x.log.map(e=>'<div><span class="t">+'+fmt(e.t-x.t0)+' · '+clock(e.t)+'</span><span>'+esc(e.txt)+'</span></div>');return (rev?l.reverse():l).join('')}
+function logText(x){return 'Rea-Protokoll '+new Date(x.t0).toLocaleDateString('de-DE')+'\n'+x.log.map(e=>'+'+fmt(e.t-x.t0)+'  '+clock(e.t)+'  '+e.txt).join('\n')}
 
 function tick(){
   if(S&&S.rosc&&!S.end){$('flash').classList.remove('on');$('roscT').textContent=fmt(Date.now()-S.rosc);return}
   if(!S||S.end||$('run').classList.contains('hide'))return;
   const now=Date.now();
-  $('total').textContent=fmt(cpr(now));
+  $('total').textContent=fmt(cpr(now));$('total').classList.toggle('h',cpr(now)>=3600000);
   if(!S.hitsSeen&&S.cycN>=2&&!Object.keys(S.hits||{}).length){$('bHits').classList.add('rem','blink');if(!lastBeep.hits){lastBeep.hits=1;beep(1,600)}}else $('bHits').classList.remove('rem','blink');
   // Zyklus
   const c=now-S.cyc0,c2=$('cyc');
   $('cycBar').style.width=Math.min(100,c/CYCLE*100)+'%';
   const cdue=c>=CYCLE;
   c2.classList.toggle('due',cdue);c2.classList.toggle('blink',cdue);c2.classList.toggle('soon',!cdue&&c>=CYCLE-15000);
-  $('cycLbl').textContent=cdue?'RHYTHMUSCHECK! Zyklus '+S.cycN+' vorbei seit':'Zyklus '+S.cycN+' · Rhythmuscheck in';
+  $('cycLbl').textContent=cdue?'RHYTHMUSCHECK! seit':'Zyklus '+S.cycN+' · Rhythmuscheck in';
   $('cycT').textContent=cdue?fmtS(c-CYCLE):fmtS(CYCLE-c);
   if(!cdue&&c>=CYCLE-15000&&lastBeep.pre!==S.cyc0){lastBeep.pre=S.cyc0;beep(1,660)} // 15 s vorher: Defi laden / Wechsel vorbereiten
-  if(cdue)alarm('cyc',2,880,[300,150,300]);
+  if(cdue)alarm('cyc',2,880,[300,150,300],'Rhythmuscheck');
   // Medikamente
   const d=due(now);
-  $('alerts').innerHTML=d.length?d.map(a=>'<div class="al '+(a.due?a.k+' blink':'info')+'"><span>'+esc(a.txt)+'</span><small>'+esc(a.sub)+'</small></div>').join(''):'<div class="al info"><span>Rhythmus wählen</span></div>';
-  for(const a of d)if(a.due)alarm(a.k,3,a.k==='adr'?1040:760,[500,200,500,200,500]);
+  for(const [id,k] of [['alAdr','adr'],['alAmi','ami'],['alPad','pad']])slot(id,d.find(a=>a.k===k));
+  for(const a of d)if(a.due)alarm(a.k,3,a.k==='adr'?1040:760,[500,200,500,200,500],a.k==='adr'?'Adrenalin 1 Milligramm':a.txt.replace('AMIODARON','Amiodaron').replace('mg','Milligramm'));
   $('flash').classList.toggle('on',cdue||d.some(a=>a.due));
   $('bAmi').classList.toggle('idle',!d.some(a=>a.k==='ami'));
   // Adrenalin-Info
@@ -358,8 +422,13 @@ function renderEnd(){
 }
 
 /* --- Wiederaufnahme nach Neuladen --- */
-const old=load();
-if(old&&old.t0){S=old;if(S.end)renderEnd();else if(S.rosc){show('rosc');render()}else{$('resume').classList.remove('hide');$('resume').textContent='Laufende Rea fortsetzen ('+fmt(Date.now()-S.t0)+')'}}
+/* Laufende Rea sofort weiterführen. Nur wenn seit über 60 min nichts eingetragen wurde, Startbildschirm mit Auswahl */
+S=get(KEY);if(!S||!S.t0)S=null;hist=get(HKEY)||[];
+{const idle=S?Date.now()-S.log[S.log.length-1].t:0;
+if(S&&S.end&&idle>STALE)archive();
+if(S&&S.end)renderEnd();
+else if(S&&idle<=STALE){show(S.rosc?'rosc':'run');render();tick();lock();audState()}
+else home();}
 
 /* --- Offline (nur bei eigener Installation, nicht in der Vorschau) --- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
