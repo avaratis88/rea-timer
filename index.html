@@ -105,6 +105,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hits .ovh{top:-8px;background:var(--bg);padding:4px 0}
 .ovh .close{padding:12px 18px;font-size:16px}
 #archL details{background:var(--pan);border-radius:14px;padding:12px}
+#archL .note{margin:4px 0}
 #archL summary{font-weight:700;padding:6px 0}
 #archL .log{max-height:none;padding:6px 0}
 #archL button{background:#262c35;padding:12px;width:100%;min-height:48px}
@@ -120,12 +121,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .side .aw{padding:5px 8px;border-radius:8px;font-size:13px;line-height:1.2;margin-top:3px}
 /* Platz bleibt reserviert, damit der Hinweis REA STARTEN nicht verschiebt */
 .upd{background:var(--ok);color:#04210f;font-weight:800;min-height:48px;padding:10px 14px}
-#start .upd{visibility:hidden}#end .upd{display:none}
-.upd.on{visibility:visible!important;display:block!important}
-#end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
-#endSum{color:var(--dim)}
-#end .tools button{grid-column:1/-1}
-#end #bNew{background:var(--ink);color:#000;font-weight:800;font-size:20px;min-height:64px}
+#start .upd{visibility:hidden}#start .upd.on{visibility:visible}
 </style>
 </head>
 <body>
@@ -185,19 +181,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="log num" id="log"></div>
 </section>
 
-<section id="end" class="wrap hide">
-  <h2 id="endTitle">Rea beendet</h2>
-  <div id="endSum"></div>
-  <div class="tools">
-    <button id="bNew">Zur Startseite</button>
-    <button id="bCopy">Protokoll kopieren</button>
-    <button id="bUndo3">↶ Beenden zurücknehmen</button>
-  </div>
-  <button class="upd">Neue Version verfügbar. Tippen zum Laden.</button>
-  <div class="log num" id="log2" style="max-height:none"></div>
-  <p class="note">Protokoll ersetzt keine Dokumentation. Die letzten 10 Protokolle bleiben auf diesem Gerät gespeichert.</p>
-</section>
-
 <section id="hits" class="ov hide"><div class="in">
   <div class="ovh"><h3>Reversible Ursachen</h3><button class="close" id="hitsClose">Schließen</button></div>
   <div class="hl" id="hl"></div>
@@ -234,7 +217,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 {
 const KEY='reaTimer.v1', HKEY=KEY+'.hist', AKEY=KEY+'.archiv', VKEY=KEY+'.ansage', CYCLE=120000, STALE=3600000;
 const $=id=>document.getElementById(id);
-let S=null, hist=[], muted=false, ac=null, wake=null, lastBeep={}, endArm=0;
+let S=null, ended=null, hist=[], muted=false, ac=null, wake=null, lastBeep={}, endArm=0;
 
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
 const fmtS=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -289,12 +272,12 @@ const eff=()=>S.shocks-(S.off||0); // initiale 3er-Serie zählt für Adrenalin u
 const serOk=now=>!S.off&&!S.sawN&&!S.adr.length&&!S.ami.length&&!S.roscAcc&&(S.shocks===0||(S.shocks<=3&&now-S.sh1<60000));
 function newCycle(){const t=Date.now();if(t-S.cyc0>30000)S.cycN++;S.cyc0=t;lastBeep.cyc=0} // Rhythmuscheck + Schock kurz nacheinander = ein Zyklus
 
-function show(id){if($(id).classList.contains('hide'))scrollTo(0,0);for(const s of['start','run','end','rosc'])$(s).classList.toggle('hide',s!==id)}
+function show(id){if($(id).classList.contains('hide'))scrollTo(0,0);for(const s of['start','run','rosc'])$(s).classList.toggle('hide',s!==id)}
 
-function begin(){archive();locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
+function begin(){archive();ended=null;locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
 $('bStart').onclick=begin;
 $('bTest0').onclick=testTone;$('bTest').onclick=testTone;$('audWarn').onclick=testTone;$('audWarn0').onclick=testTone;
-$('resume').onclick=()=>{audio();show(S.rosc?'rosc':'run');render();lock();tick()};
+$('resume').onclick=()=>{audio();if(ended){unfinish();return}show(S.rosc?'rosc':'run');render();lock();tick()};
 
 $('bS').onclick=()=>{if(!twice('s',2000))act('Rhythmus: schockbar (VF/pVT)',()=>{S.rhythm='s';newCycle()})};
 $('bN').onclick=()=>{if(!twice('n',2000))act('Rhythmus: nicht schockbar',()=>{S.rhythm='n';S.sawN=1;newCycle()})};
@@ -308,7 +291,7 @@ $('alAdr').onclick=e=>{if(e.currentTarget.dataset.due)giveAdr()};
 $('alAmi').onclick=e=>{if(e.currentTarget.dataset.due)giveAmi()};
 $('alPad').onclick=()=>{if(serOk(Date.now()))series()};
 function undo(){if(!hist.length){toast('Nichts rückgängig zu machen');return}const last=S.log[S.log.length-1];S=JSON.parse(hist.pop());locks={};save();show(S.rosc?'rosc':'run');render();tick();lock();toast('Rückgängig: '+last.txt)}
-$('bUndo').onclick=undo;$('bUndo2').onclick=undo;$('bUndo3').onclick=undo;
+$('bUndo').onclick=undo;$('bUndo2').onclick=undo;
 $('bInt').onclick=()=>{const n=S.int>=5?3:S.int+1;act('Adrenalin-Intervall '+n+' min',()=>{S.int=n})};
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'Ton aus':'Ton an';if(!muted){audio();beep(1,880)}};
 $('bVoice').onclick=()=>{voice=!voice;put(VKEY,voice);voiceBtn();if(voice){audio();speak('Ansage an')}else try{speechSynthesis.cancel()}catch(e){}};voiceBtn();
@@ -318,17 +301,18 @@ $('bEnd').onclick=()=>{
   endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';
   setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000);
 };
-function finish(){endArm=0;metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}renderEnd()}
-$('bNew').onclick=()=>{archive();home();$('flash').classList.remove('on')};
-function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run);if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'}
-function renderArch(){const a=get(AKEY)||[];$('archL').innerHTML=a.length?a.map(x=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><div class="log num">'+logHtml(false,x)+'</div><button data-t="'+x.t0+'">Protokoll kopieren</button><button class="del" data-t="'+x.t0+'">Protokoll löschen</button></details>').join(''):'<p class="note">Noch keine Protokolle gespeichert. Eine beendete Rea erscheint hier, sobald du „Zur Startseite“ tippst.</p>'}
+function finish(){endArm=0;metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}
+  ended={S,hist};archive();$('flash').classList.remove('on');home();toast('Rea beendet, Protokoll gespeichert')}
+/* Versehentlich beendet: bis zur nächsten Rea oder bis zum Neuladen vom Startbildschirm aus rücknehmbar */
+function unfinish(){S=ended.S;hist=ended.hist;ended=null;put(AKEY,(get(AKEY)||[]).filter(x=>x.t0!==S.t0));undo()}
+function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run&&!ended);if(ended)$('resume').textContent='↶ Beenden rückgängig';else if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'}
+function renderArch(){const a=get(AKEY)||[];$('archL').innerHTML=a.length?a.map(x=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><p class="note">'+sum(x)+'</p><div class="log num">'+logHtml(false,x)+'</div><button data-t="'+x.t0+'">Protokoll kopieren</button><button class="del" data-t="'+x.t0+'">Protokoll löschen</button></details>').join(''):'<p class="note">Noch keine Protokolle gespeichert. Jede beendete Rea wird hier abgelegt, die letzten 10 bleiben auf diesem Gerät.</p>'}
 $('bArch').onclick=()=>{renderArch();$('arch').classList.remove('hide')};
 $('archL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=get(AKEY)||[],t=+b.dataset.t;
   if(!b.classList.contains('del')){copy(a.find(x=>x.t0===t));return}
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Endgültig löschen? Nochmal tippen';setTimeout(()=>{b.classList.remove('arm');b.textContent='Protokoll löschen'},4000);return}
   put(AKEY,a.filter(x=>x.t0!==t));renderArch();toast('Protokoll gelöscht')};
 $('archClose').onclick=()=>$('arch').classList.add('hide');
-$('bCopy').onclick=()=>copy(S);
 async function copy(x){const t=logText(x);try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich, Text markieren')}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
@@ -427,24 +411,19 @@ function tick(){
 }
 setInterval(tick,250);
 
-function renderEnd(){
-  show('end');$('flash').classList.remove('on');
-  $('endTitle').textContent='Rea beendet, CPR-Dauer '+fmt(cpr(S.end));
-  $('endSum').textContent=S.shocks+' Schocks · Adrenalin '+S.adr.length+'× · Amiodaron '+(S.ami.length?S.ami.map((_,i)=>i?150:300).join(' + ')+' mg':'0');
-  $('log2').innerHTML=logHtml(false);
-}
+/* Zusammenfassung für die Protokollliste */
+function sum(x){return (x.end?'CPR-Dauer '+fmt(x.end-x.t0-(x.roscAcc||0))+' · ':'')+x.shocks+(x.shocks===1?' Schock':' Schocks')+' · Adrenalin '+x.adr.length+'× · Amiodaron '+(x.ami.length?x.ami.map((_,i)=>i?150:300).join(' + ')+' mg':'0')}
 
 /* --- Wiederaufnahme nach Neuladen --- */
 /* Laufende Rea sofort weiterführen. Nur wenn seit über 60 min nichts eingetragen wurde, Startbildschirm mit Auswahl */
 S=get(KEY);if(!S||!S.t0)S=null;hist=get(HKEY)||[];
 {const idle=S?Date.now()-S.log[S.log.length-1].t:0;
-if(S&&S.end&&idle>STALE)archive();
-if(S&&S.end)renderEnd();
-else if(S&&idle<=STALE){show(S.rosc?'rosc':'run');render();tick();lock();audState()}
+if(S&&S.end)archive();
+if(S&&idle<=STALE){show(S.rosc?'rosc':'run');render();tick();lock();audState()}
 else home();}
 
 /* --- Offline (nur bei eigener Installation, nicht in der Vorschau) --- */
-/* Update-Hinweis: nur auf Start- und Endbildschirm, geladen wird erst auf Tippen, nie während einer Rea.
+/* Update-Hinweis: nur auf dem Startbildschirm, geladen wird erst auf Tippen, nie während einer Rea.
    Ausgelöst durch einen neuen Service Worker, also bei jeder neuen Cache-Version in sw.js */
 for(const b of document.querySelectorAll('.upd'))b.onclick=()=>location.reload();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
