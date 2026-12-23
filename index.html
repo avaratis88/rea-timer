@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bAmi{background:var(--ami);color:#06221f;grid-column:1/-1;min-height:54px;font-size:19px;flex-direction:row;gap:10px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools button{background:var(--pan);padding:10px 8px;font-size:14px;min-height:48px;flex:1;white-space:nowrap}
+#bUndo,#bUndo2{white-space:normal!important;line-height:1.2}
 #bAmi.idle{opacity:.45}
 #bEnd,#bEnd2{color:var(--red);font-weight:700}
 #bEnd.arm,#bEnd2.arm{background:var(--red);color:#fff}
@@ -122,7 +123,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .upd.on{visibility:visible!important;display:block!important}
 #end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
 #endSum{color:var(--dim)}
-#end .tools button{flex:1 1 40%}
+#end .tools button{grid-column:1/-1}
+#end #bNew{background:var(--ink);color:#000;font-weight:800;font-size:20px;min-height:64px}
 </style>
 </head>
 <body>
@@ -170,7 +172,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 
   <div class="tools">
-    <button id="bUndo">↶ Zurück</button>
+    <button id="bUndo">↶ Letzte Aktion rückgängig</button>
     <button id="bInt">Adr. <b id="intV">4</b> min</button>
     <button id="bMute">Ton an</button>
     <button id="bMet">Metronom</button>
@@ -186,9 +188,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h2 id="endTitle">Rea beendet</h2>
   <div id="endSum"></div>
   <div class="tools">
+    <button id="bNew">Zur Startseite</button>
     <button id="bCopy">Protokoll kopieren</button>
-    <button id="bNew">Neue Rea</button>
-    <button id="bUndo3" style="grid-column:1/-1">↶ Beenden zurücknehmen</button>
+    <button id="bUndo3">↶ Beenden zurücknehmen</button>
   </div>
   <button class="upd">Neue Version verfügbar. Tippen zum Laden.</button>
   <div class="log num" id="log2" style="max-height:none"></div>
@@ -219,7 +221,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <p class="note">Post-ROSC-Ziele nach ERC/ESICM 2025 Post-Resuscitation Care.</p>
   <button id="bReArr">ERNEUTER STILLSTAND</button>
   <div class="tools">
-    <button id="bUndo2">↶ Zurück</button>
+    <button id="bUndo2">↶ Letzte Aktion rückgängig</button>
     <button id="bEnd2">Beenden</button>
   </div>
   <div class="log num" id="log3"></div>
@@ -286,7 +288,7 @@ const eff=()=>S.shocks-(S.off||0); // initiale 3er-Serie zählt für Adrenalin u
 const serOk=now=>!S.off&&!S.sawN&&!S.adr.length&&!S.ami.length&&!S.roscAcc&&(S.shocks===0||(S.shocks<=3&&now-S.sh1<60000));
 function newCycle(){const t=Date.now();if(t-S.cyc0>30000)S.cycN++;S.cyc0=t;lastBeep.cyc=0} // Rhythmuscheck + Schock kurz nacheinander = ein Zyklus
 
-function show(id){for(const s of['start','run','end','rosc'])$(s).classList.toggle('hide',s!==id)}
+function show(id){if($(id).classList.contains('hide'))scrollTo(0,0);for(const s of['start','run','end','rosc'])$(s).classList.toggle('hide',s!==id)}
 
 function begin(){archive();locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
 $('bStart').onclick=begin;
