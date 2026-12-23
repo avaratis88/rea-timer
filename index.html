@@ -74,7 +74,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bUndo,#bUndo2{white-space:normal!important;line-height:1.2}
 #bAmi.idle{opacity:.45}
 #bEnd,#bEnd2{color:var(--red);font-weight:700}
-#bEnd.arm,#bEnd2.arm{background:var(--red);color:#fff}
 .log{background:var(--pan);border-radius:14px;padding:10px 12px;font-size:14px;max-height:34vh;overflow:auto;user-select:text;-webkit-user-select:text}
 .log div{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid #222832}
 .log div:last-child{border:0}
@@ -215,9 +214,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <script>
 {
-const KEY='reaTimer.v1', HKEY=KEY+'.hist', AKEY=KEY+'.archiv', VKEY=KEY+'.ansage', CYCLE=120000, STALE=3600000;
+const KEY='reaTimer.v1', HKEY=KEY+'.hist', AKEY=KEY+'.archiv', VKEY=KEY+'.ansage', EKEY=KEY+'.beendet', CYCLE=120000, STALE=3600000;
 const $=id=>document.getElementById(id);
-let S=null, ended=null, hist=[], muted=false, ac=null, wake=null, lastBeep={}, endArm=0;
+let S=null, ended=null, hist=[], muted=false, ac=null, wake=null, lastBeep={};
 
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
 const fmtS=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -274,7 +273,7 @@ function newCycle(){const t=Date.now();if(t-S.cyc0>30000)S.cycN++;S.cyc0=t;lastB
 
 function show(id){if($(id).classList.contains('hide'))scrollTo(0,0);for(const s of['start','run','rosc'])$(s).classList.toggle('hide',s!==id)}
 
-function begin(){archive();ended=null;locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
+function begin(){archive();forget();locks={};audio();beep(1,880);S=fresh();hist=[];lastBeep={};save();show('run');render();lock()}
 $('bStart').onclick=begin;
 $('bTest0').onclick=testTone;$('bTest').onclick=testTone;$('audWarn').onclick=testTone;$('audWarn0').onclick=testTone;
 $('resume').onclick=()=>{audio();if(ended){unfinish();return}show(S.rosc?'rosc':'run');render();lock();tick()};
@@ -295,16 +294,13 @@ $('bUndo').onclick=undo;$('bUndo2').onclick=undo;
 $('bInt').onclick=()=>{const n=S.int>=5?3:S.int+1;act('Adrenalin-Intervall '+n+' min',()=>{S.int=n})};
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'Ton aus':'Ton an';if(!muted){audio();beep(1,880)}};
 $('bVoice').onclick=()=>{voice=!voice;put(VKEY,voice);voiceBtn();if(voice){audio();speak('Ansage an')}else try{speechSynthesis.cancel()}catch(e){}};voiceBtn();
-$('bEnd').onclick=()=>{
-  const b=$('bEnd');
-  if(Date.now()-endArm<4000){finish();return}
-  endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';
-  setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000);
-};
-function finish(){endArm=0;metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}
-  ended={S,hist};archive();$('flash').classList.remove('on');home();toast('Rea beendet, Protokoll gespeichert')}
-/* Versehentlich beendet: bis zur nächsten Rea oder bis zum Neuladen vom Startbildschirm aus rücknehmbar */
-function unfinish(){S=ended.S;hist=ended.hist;ended=null;put(AKEY,(get(AKEY)||[]).filter(x=>x.t0!==S.t0));undo()}
+$('bEnd').onclick=finish;$('bEnd2').onclick=finish;
+function finish(){metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}
+  ended={S,hist};put(EKEY,ended);archive();$('flash').classList.remove('on');home();toast('Rea beendet, Protokoll gespeichert');
+  const st=$('start').style;st.pointerEvents='none';setTimeout(()=>{st.pointerEvents=''},800)} // Doppeltipp auf Beenden darf auf der Startseite nichts auslösen
+/* Versehentlich beendet: vom Startbildschirm aus rücknehmbar, bis zur nächsten Rea; nach Neuladen noch 60 min lang */
+function forget(){ended=null;try{localStorage.removeItem(EKEY)}catch(e){}}
+function unfinish(){S=ended.S;hist=ended.hist;forget();put(AKEY,(get(AKEY)||[]).filter(x=>x.t0!==S.t0));undo()}
 function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run&&!ended);if(ended)$('resume').textContent='↶ Beenden rückgängig';else if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'}
 function renderArch(){const a=get(AKEY)||[];$('archL').innerHTML=a.length?a.map(x=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><p class="note">'+sum(x)+'</p><div class="log num">'+logHtml(false,x)+'</div><button data-t="'+x.t0+'">Protokoll kopieren</button><button class="del" data-t="'+x.t0+'">Protokoll löschen</button></details>').join(''):'<p class="note">Noch keine Protokolle gespeichert. Jede beendete Rea wird hier abgelegt, die letzten 10 bleiben auf diesem Gerät.</p>'}
 $('bArch').onclick=()=>{renderArch();$('arch').classList.remove('hide')};
@@ -330,7 +326,6 @@ $('hl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.d
 /* --- ROSC --- */
 $('bRosc').onclick=()=>{metOff();act('ROSC',()=>{S.rosc=Date.now()});show('rosc');render()};
 $('bReArr').onclick=()=>{audio();act('Erneuter Kreislaufstillstand',()=>{S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null;S.rhythm=null;S.cyc0=Date.now();S.cycN++;lastBeep={}});show('run');render();lock()};
-$('bEnd2').onclick=()=>{const b=$('bEnd2');if(Date.now()-endArm<4000){finish();return}endArm=Date.now();b.classList.add('arm');b.textContent='Nochmal!';setTimeout(()=>{b.classList.remove('arm');b.textContent='Beenden'},4000)};
 
 /* --- Metronom 110/min --- */
 let met=null,metNext=0;
@@ -419,6 +414,7 @@ function sum(x){return (x.end?'CPR-Dauer '+fmt(x.end-x.t0-(x.roscAcc||0))+' · '
 S=get(KEY);if(!S||!S.t0)S=null;hist=get(HKEY)||[];
 {const idle=S?Date.now()-S.log[S.log.length-1].t:0;
 if(S&&S.end)archive();
+ended=get(EKEY);if(ended&&(S||Date.now()-ended.S.end>STALE))forget();
 if(S&&idle<=STALE){show(S.rosc?'rosc':'run');render();tick();lock();audState()}
 else home();}
 
