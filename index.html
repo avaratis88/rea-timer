@@ -107,7 +107,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #archL details{background:var(--pan);border-radius:14px;padding:12px}
 #archL summary{font-weight:700;padding:6px 0}
 #archL .log{max-height:none;padding:6px 0}
-#archL button{background:#262c35;padding:12px;width:100%}
+#archL button{background:#262c35;padding:12px;width:100%;min-height:48px}
+#archL .del{margin-top:14px;color:var(--red);font-weight:700}#archL .del.arm{background:var(--red);color:#fff}
 #rosc .rt{font-size:clamp(56px,18vw,96px);font-weight:800;line-height:1;color:var(--ok)}
 .goals{background:var(--pan);border-radius:14px;padding:6px 14px}
 .goals div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #262c35;font-size:16px}
@@ -137,7 +138,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button id="bTest0" class="tt">Ton testen</button>
   <div id="audWarn0" class="aw hide">Ton blockiert. Einmal tippen zum Freigeben.</div>
   <button id="resume" class="hide">Laufende Rea fortsetzen</button>
-  <button id="bArch" class="tt hide">Letzte Protokolle</button>
+  <button id="bArch" class="tt">Letzte Protokolle</button>
   <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Lautstärke hoch, iPhone-Klingelschalter möglichst auf laut. Vorher „Ton testen“. Vibration gibt es auf dem iPhone nicht.</p>
 </section>
 
@@ -319,9 +320,13 @@ $('bEnd').onclick=()=>{
 };
 function finish(){endArm=0;metOff();act('Rea beendet',()=>{if(S.rosc){S.roscAcc=(S.roscAcc||0)+Date.now()-S.rosc;S.rosc=null}S.end=Date.now()});try{wake&&wake.release()}catch(e){}renderEnd()}
 $('bNew').onclick=()=>{archive();home();$('flash').classList.remove('on')};
-function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run);if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')';$('bArch').classList.toggle('hide',!(get(AKEY)||[]).length)}
-$('bArch').onclick=()=>{const a=get(AKEY)||[];$('archL').innerHTML=a.map((x,i)=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><div class="log num">'+logHtml(false,x)+'</div><button data-i="'+i+'">Protokoll kopieren</button></details>').join('');$('arch').classList.remove('hide')};
-$('archL').onclick=e=>{const b=e.target.closest('button');if(b)copy((get(AKEY)||[])[+b.dataset.i])};
+function home(){show('start');const run=S&&!S.end;$('resume').classList.toggle('hide',!run);if(run)$('resume').textContent='Alte Rea fortsetzen (Beginn '+new Date(S.t0).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'}
+function renderArch(){const a=get(AKEY)||[];$('archL').innerHTML=a.length?a.map(x=>'<details><summary>'+new Date(x.t0).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+(x.end?'':' (nicht beendet)')+'</summary><div class="log num">'+logHtml(false,x)+'</div><button data-t="'+x.t0+'">Protokoll kopieren</button><button class="del" data-t="'+x.t0+'">Protokoll löschen</button></details>').join(''):'<p class="note">Noch keine Protokolle gespeichert. Eine beendete Rea erscheint hier, sobald du „Zur Startseite“ tippst.</p>'}
+$('bArch').onclick=()=>{renderArch();$('arch').classList.remove('hide')};
+$('archL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=get(AKEY)||[],t=+b.dataset.t;
+  if(!b.classList.contains('del')){copy(a.find(x=>x.t0===t));return}
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Endgültig löschen? Nochmal tippen';setTimeout(()=>{b.classList.remove('arm');b.textContent='Protokoll löschen'},4000);return}
+  put(AKEY,a.filter(x=>x.t0!==t));renderArch();toast('Protokoll gelöscht')};
 $('archClose').onclick=()=>$('arch').classList.add('hide');
 $('bCopy').onclick=()=>copy(S);
 async function copy(x){const t=logText(x);try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich, Text markieren')}}
