@@ -116,6 +116,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bTest0,#bArch{background:var(--pan);padding:16px;font-size:18px}
 .aw{background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-weight:800;font-size:17px;cursor:pointer}
 .side .aw{padding:5px 8px;border-radius:8px;font-size:13px;line-height:1.2;margin-top:3px}
+/* Platz bleibt reserviert, damit der Hinweis REA STARTEN nicht verschiebt */
+.upd{background:var(--ok);color:#04210f;font-weight:800;min-height:48px;padding:10px 14px}
+#start .upd{visibility:hidden}#end .upd{display:none}
+.upd.on{visibility:visible!important;display:block!important}
 #end h2{font-size:32px;margin:6px 0 0;line-height:1.05}
 #endSum{color:var(--dim)}
 #end .tools button{flex:1 1 40%}
@@ -125,6 +129,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="flash"></div>
 
 <section id="start" class="wrap">
+  <button class="upd">Neue Version verfügbar. Tippen zum Laden.</button>
   <h1>Rea-Timer</h1>
   <button id="bStart">REA STARTEN</button>
   <button id="bTest0" class="tt">Ton testen</button>
@@ -185,6 +190,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="bNew">Neue Rea</button>
     <button id="bUndo3" style="grid-column:1/-1">↶ Beenden zurücknehmen</button>
   </div>
+  <button class="upd">Neue Version verfügbar. Tippen zum Laden.</button>
   <div class="log num" id="log2" style="max-height:none"></div>
   <p class="note">Protokoll ersetzt keine Dokumentation. Die letzten 10 Protokolle bleiben auf diesem Gerät gespeichert.</p>
 </section>
@@ -431,7 +437,15 @@ else if(S&&idle<=STALE){show(S.rosc?'rosc':'run');render();tick();lock();audStat
 else home();}
 
 /* --- Offline (nur bei eigener Installation, nicht in der Vorschau) --- */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* Update-Hinweis: nur auf Start- und Endbildschirm, geladen wird erst auf Tippen, nie während einer Rea.
+   Ausgelöst durch einen neuen Service Worker, also bei jeder neuen Cache-Version in sw.js */
+for(const b of document.querySelectorAll('.upd'))b.onclick=()=>location.reload();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
+  const sw=navigator.serviceWorker;let had=!!sw.controller,last=Date.now();
+  sw.addEventListener('controllerchange',()=>{if(had)for(const b of document.querySelectorAll('.upd'))b.classList.add('on');had=true});
+  sw.register('sw.js').then(reg=>document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&(!S||S.end)&&Date.now()-last>600000){last=Date.now();reg.update().catch(()=>{})}})).catch(()=>{});
+}}catch(e){}
 }
 </script>
 </body>
