@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Rea-Timer</title>
-<meta name="claude:search" content="Ein Reanimations-Timer für das Handy: Gesamtdauer, 2-Minuten-Zyklus bis zum Rhythmuscheck und Erinnerung, wann Adrenalin und Amiodaron fällig sind. Große Tasten für Schock, Adrenalin, Amiodaron und Rhythmus, mit Ton, Vibration und Zeitprotokoll. Dunkle, kontrastreiche Oberfläche ähnlich einem Defi-Display.">
 <meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,11 +12,6 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-/* VOICE: klinisch, ruhig, nur das Nötige; ein Blick muss reichen
-   IDEA: Monitor/Defi-Display: schwarzer Grund, große Ziffern, Farbe nur für Bedeutung
-   PICTURE: die Gesamtzeit riesig oben, darunter der Zyklusbalken
-   COLOUR and TYPE: Schwarz, Weiß; Adrenalin violett (Vasopressor-Etikett), Schock gelb, Amiodaron türkis, Alarm rot
-   LAYOUT: eine Spalte, Daumenzone unten mit den großen Tasten */
 :root{color-scheme:dark;--bg:#0b0d10;--pan:#161a20;--ink:#f3f5f7;--dim:#8a94a3;--red:#ff3b3b;--adr:#b06bff;--shk:#ffd23f;--ami:#2fd3c4;--ok:#39d26b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -43,8 +37,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .side b{display:block;color:var(--ink);font-size:16px}
 .cyc{background:var(--pan);border-radius:14px;padding:10px 12px}
 .cyc .row{display:flex;justify-content:space-between;align-items:baseline}
-.cyc .lbl{color:var(--dim);font-size:14px}
-.cyc .lbl{white-space:nowrap}
+.cyc .lbl{color:var(--dim);font-size:14px;white-space:nowrap}
 #cycT{font-size:30px;line-height:1.2;font-weight:700}
 .bar{height:12px;background:#262c35;border-radius:6px;margin-top:6px;overflow:hidden}
 #cycBar{height:100%;width:0;background:var(--ink);border-radius:6px}
@@ -69,8 +62,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bShock{background:var(--shk);color:#1d1600}
 #bAdr{background:var(--adr);color:#fff}
 #bAmi{background:var(--ami);color:#06221f;grid-column:1/-1;min-height:54px;font-size:19px;flex-direction:row;gap:10px}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button{background:var(--pan);padding:10px 8px;font-size:14px;min-height:48px;flex:1;white-space:nowrap}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools button{background:var(--pan);padding:10px 8px;font-size:14px;min-height:48px;white-space:nowrap}
 #bUndo,#bUndo2{white-space:normal!important;line-height:1.2}
 #bAmi.idle{opacity:.45}
 #bEnd,#bEnd2{color:var(--red);font-weight:700}
@@ -83,11 +76,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #flash{position:fixed;inset:0;z-index:6;pointer-events:none;border:10px solid var(--red);opacity:0}
 #flash.on{animation:fl 1s steps(2,start) infinite}
 @keyframes fl{50%{opacity:1}}
-/* Ende */
 #bRosc{background:var(--ok);color:#04210f;min-height:56px;font-size:20px}
 #bHits{background:var(--pan);min-height:56px;font-size:18px}
 #bHits.rem{background:#fff;color:#000}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #bEnd{grid-column:1/-1}
 #bMet.on,#bVoice.on{background:var(--ink);color:#000;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(5,6,8,.96);z-index:5;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
@@ -130,10 +121,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button class="upd">Neue Version verfügbar. Tippen zum Laden.</button>
   <h1>Rea-Timer</h1>
   <button id="bStart">REA STARTEN</button>
-  <button id="bTest0" class="tt">Ton testen</button>
+  <button id="bTest0">Ton testen</button>
   <div id="audWarn0" class="aw hide">Ton blockiert. Einmal tippen zum Freigeben.</div>
   <button id="resume" class="hide">Laufende Rea fortsetzen</button>
-  <button id="bArch" class="tt">Letzte Protokolle</button>
+  <button id="bArch">Letzte Protokolle</button>
   <p class="note">Nach ERC-Leitlinien 2025 (Adult ALS). Erinnerungshilfe, ersetzt weder Leitlinie noch klinisches Urteil. Lautstärke hoch, iPhone-Klingelschalter möglichst auf laut. Vorher „Ton testen“. Vibration gibt es auf dem iPhone nicht.</p>
 </section>
 
